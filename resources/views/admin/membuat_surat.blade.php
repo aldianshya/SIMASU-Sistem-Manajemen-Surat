@@ -32,7 +32,7 @@
             border-radius: 6px;
             font-size: 14px;
             padding: 10px;
-            
+
 
         }
 
@@ -56,56 +56,48 @@
         }
     </style>
 
-  <div style="background: #F8FAFF;  padding: 20px;">
-        <h4 class="mb-4 font-weight-bold" style="color: #19467c;">Buat Surat</h4>
-
+    <div style="background: #F8FAFF;  padding: 20px;">
+        <h4 class="text-center mb-4 font-weight-bold" style="color: #19467c;">
+            Buat Surat dari Template: {{ $template->nama_surat }}
+        </h4>
         <div class="form-card">
-            <h4 class="text-center mb-4 font-weight-bold" style="color: #19467c;">Buat Surat Tugas</h4>
-            <form style="color: #19467c;">
-                <div class="form-row" style="color: #19467c;">
+            {{-- <h4 class="text-center mb-4 font-weight-bold" style="color: #19467c;">Buat Surat Tugas</h4> --}}
+            <form method="POST" action="{{ route('membuat-surat.store') }}" style="color: #19467c;">
+                @csrf
+                <input type="hidden" name="template_id" value="{{ $template->id }}">
+
+                <div class="form-row">
                     <div class="form-group col-md-6">
                         <label>Nomor Surat</label>
-                        <input type="text" class="form-control" placeholder="Lorem ipsum">
+                        <input type="text" class="form-control" name="nomor_surat" placeholder="Lorem ipsum">
                     </div>
                     <div class="form-group col-md-6">
                         <label>Nama Penerima</label>
-                        <input type="text" class="form-control" placeholder="Lorem ipsum">
+                        <input type="text" class="form-control" name="nama_penerima" placeholder="Lorem ipsum">
                     </div>
-
                     <div class="form-group col-md-6">
                         <label>NIP Penerima</label>
-                        <input type="text" class="form-control" placeholder="Lorem ipsum">
+                        <input type="text" class="form-control" name="nip_penerima" placeholder="Lorem ipsum">
                     </div>
                     <div class="form-group col-md-6">
                         <label>Pangkat/Gol Penerima</label>
-                        <input type="text" class="form-control" placeholder="Lorem ipsum">
+                        <input type="text" class="form-control" name="pangkat_penerima" placeholder="Lorem ipsum">
                     </div>
-
                     <div class="form-group col-md-6">
                         <label>Jabatan Penerima</label>
-                        <input type="text" class="form-control" value="CEO">
+                        <input type="text" class="form-control" name="jabatan_penerima" value="CEO">
                     </div>
                     <div class="form-group col-md-6">
                         <label>Tanggal Surat Ditetapkan</label>
-                        <input type="date" class="form-control">
+                        <input type="date" class="form-control" name="tanggal_surat">
                     </div>
-
                     <div class="form-group col-md-6">
                         <label>Jabatan Pemberi</label>
-                        <input type="text" class="form-control" value="CEO">
+                        <input type="text" class="form-control" name="jabatan_pemberi" value="CEO">
                     </div>
                     <div class="form-group col-md-6">
                         <label>Nama Pemberi</label>
-                        <input type="text" class="form-control" placeholder="Lorem ipsum">
-                    </div>
-
-                    <div class="form-group col-md-6">
-                        <label>Pangkat/Gol Penerima</label>
-                        <input type="text" class="form-control" placeholder="Lorem ipsum">
-                    </div>
-                    <div class="form-group col-md-6">
-                        <label>NIP Pemberi</label>
-                        <input type="text" class="form-control" placeholder="Lorem ipsum">
+                        <input type="text" class="form-control" name="nama_pemberi" placeholder="Lorem ipsum">
                     </div>
                 </div>
 
@@ -113,6 +105,7 @@
                     <button type="submit" class="btn-save">Save</button>
                 </div>
             </form>
+
         </div>
     </div>
 @endsection

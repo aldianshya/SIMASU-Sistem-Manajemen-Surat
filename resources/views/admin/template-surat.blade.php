@@ -102,7 +102,7 @@
             <iframe src="{{ asset('storage/' . $template->file_path) }}" width="100%" height="500px"
                 style="border:none; border-radius:6px;"></iframe>
             <br>
-            <a href="{{ route('membuat-surat') }}" class="btn-tambah">Tambah Surat</a>
+            {{-- <a href="{{ route('membuat-surat') }}" class="btn-tambah">Tambah Surat</a> --}}
         </div>
     @endforeach
 </div>

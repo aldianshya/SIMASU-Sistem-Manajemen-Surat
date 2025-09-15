@@ -24,9 +24,27 @@ Route::post('/login', [LoginController::class, 'login'])->name('login');
 Route::get('/dashboard', [LoginController::class, 'index'])->middleware(['auth'])->name('dashboard');
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('/membuat-surat', [SuratController::class, 'index'])->middleware(['auth'])->name('membuat-surat');
+    // Route::get('/membuat-surat', [SuratController::class, 'index'])->middleware(['auth'])->name('membuat-surat');
+    // Route::get('/membuat-surat/{id}', [SuratController::class, 'index'])
+    // ->middleware(['auth'])
+    // ->name('membuat-surat');
+    Route::get('/membuat-surat/{id}', [SuratController::class, 'createFromTemplate'])
+        ->middleware(['auth'])
+        ->name('membuat-surat');
     Route::get('/pilih-template', [SuratController::class, 'pilih'])->middleware(['auth'])->name('pilih-template');
     Route::get('/riwayat-surat', [SuratController::class, 'riwayat'])->middleware(['auth'])->name('riwayat-surat');
     Route::get('/template-surat', [SuratController::class, 'template'])->middleware(['auth'])->name('template-surat');
     Route::post('/templates/store', [SuratController::class, 'store'])->middleware(['auth'])->name('template.store');
+    Route::post('/membuat-surat', [SuratController::class, 'tambah'])
+        ->middleware(['auth'])
+        ->name('membuat-surat.store');
+    Route::get('/template/{id}/edit', [SuratController::class, 'editTemplate']);
+    Route::post('/template/update', [SuratController::class, 'update'])->name('template.update');
+    Route::get('/template/{id}/content', [SuratController::class, 'getContent']);
+    Route::post('/template/update', [SuratController::class, 'update'])->name('template.update');
+
+    // ---
+    Route::get('/surat', [SuratController::class, 'keren'])->name('surat.create');
+Route::post('/surat', [SuratController::class, 'dak'])->name('surat.store');
+
 });
