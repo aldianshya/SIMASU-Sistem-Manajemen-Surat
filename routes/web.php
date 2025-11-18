@@ -5,7 +5,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\SuratController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('login');
 });
 Route::get('/login', function () {
     return view('login');
@@ -21,7 +21,7 @@ Route::get('/surat', function () {
 });
 
 Route::post('/login', [LoginController::class, 'login'])->name('login');
-Route::get('/dashboard', [LoginController::class, 'index'])->middleware(['auth'])->name('dashboard');
+Route::get('/dashboard', [SuratController::class, 'index'])->name('dashboard');
 
 Route::middleware(['auth'])->group(function () {
     // Route::get('/membuat-surat', [SuratController::class, 'index'])->middleware(['auth'])->name('membuat-surat');
@@ -42,9 +42,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/template/update', [SuratController::class, 'update'])->name('template.update');
     Route::get('/template/{id}/content', [SuratController::class, 'getContent']);
     Route::post('/template/update', [SuratController::class, 'update'])->name('template.update');
+    Route::delete('/template/{id}', [SuratController::class, 'destroy'])->name('template.destroy');
+
 
     // ---
     Route::get('/surat', [SuratController::class, 'keren'])->name('surat.create');
 Route::post('/surat', [SuratController::class, 'dak'])->name('surat.store');
+
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 });

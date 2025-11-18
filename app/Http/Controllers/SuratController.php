@@ -26,6 +26,25 @@ class SuratController extends Controller
         return view('surat');
     }
 
+        public function index()
+        {
+            // Hitung total
+            $totalSuratKeluar = \App\Models\Letter::count();
+            $jumlahTemplate = \App\Models\Template::count();
+
+            // Data surat keluar per bulan (2025)
+            $suratKeluar = [];
+            for ($month = 1; $month <= 12; $month++) {
+                $count = \App\Models\Letter::whereYear('created_at', 2025)
+                    ->whereMonth('created_at', $month)
+                    ->count();
+                $suratKeluar[] = $count;
+            }
+
+            return view('admin.index', compact('totalSuratKeluar', 'jumlahTemplate', 'suratKeluar'));
+        }
+
+
     public function dak(Request $request)
     {
         $request->validate([
@@ -47,35 +66,57 @@ class SuratController extends Controller
         $outputPath = storage_path('app/template.pdf');
         $templateFullPath = $outputPath;
 
+// ... tetap di method tambah setelah $coordsArray didapat
 
-        // Buat PDF baru berdasarkan template
-        $pdf = new Fpdi();
-        $pageCount = $pdf->setSourceFile($templateFullPath);
+// Set font size (points)
+$fontSize = 12;
 
-        for ($pageNo = 1; $pageNo <= $pageCount; $pageNo++) {
-            $tplId = $pdf->importPage($pageNo);
-            $size = $pdf->getTemplateSize($tplId);
+// Buat FPDI dalam unit = points (pt)
+$pdf = new Fpdi('P', 'pt');
+$pageCount = $pdf->setSourceFile($filePath);
 
-            $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
-            $pdf->useTemplate($tplId);
+for ($i = 1; $i <= $pageCount; $i++) {
+    $tplId = $pdf->importPage($i);
+    $size  = $pdf->getTemplateSize($tplId);
+    $width = $size['width'];
+    $height = $size['height'];
 
-            // Set font
-            $pdf->SetFont('Helvetica', '', 12);
-            $pdf->SetTextColor(0, 0, 0); // hitam
+    // Tambah page dengan size yang sama (satuan pt)
+    $pdf->AddPage('P', [$width, $height]);
+    $pdf->useTemplate($tplId, 0, 0, $width, $height);
 
-            // Koordinat X,Y untuk teks nomor surat (atur sesuai posisi di template)
-            $pdf->SetXY(50, 40);
-            $pdf->Write(0, $request->nomor_surat);
+    // jika ini halaman yang berisi placeholder
+    if ($i === (int) $coordsArray['page']) {
+        $x = (float) $coordsArray['x']; // in points
+        $y = (float) $coordsArray['y']; // in points (top-left based)
 
-            // Koordinat X,Y untuk tanggal
-            $pdf->SetXY(150, 40);
-            $pdf->Write(0, date('d-m-Y', strtotime($request->tanggal)));
-        }
+        // Tweak/fine-tune offset (ubah kalau masih miss)
+        $offsetX = 0;                     // geser horizontal (points)
+        $offsetY = ($fontSize * 0.25);    // geser vertical (down). Naik = negatif, turun = positif
 
-        $pdf->Output($outputPath, 'F');
+        // Siapkan font & warna
+        $pdf->SetFont('Helvetica', '', $fontSize);
+        $pdf->SetTextColor(0, 0, 0);
 
-        return response()->download($outputPath)->deleteFileAfterSend(true);
+        // Optional: tutupi placeholder lama dengan kotak putih
+        // Hitung lebar placeholder (misal kita tutupi '{{no_surat}}' atau panjang teks lama)
+        $placeholderName = '{{' . $searchText . '}}';
+        $placeholderWidth = $pdf->GetStringWidth($placeholderName);
+        $rectHeight = $fontSize * 1.2; // sedikit lebih tinggi dari font
+        // Karena Text() menggunakan y sebagai baseline, rectangle top = y - ascent ~ y - fontSize
+        $rectTop = $y - ($fontSize * 0.85);
+        $pdf->SetFillColor(255, 255, 255);
+        $pdf->Rect($x - 1, $rectTop, $placeholderWidth + 2, $rectHeight, 'F');
+
+        // Tulis teks baru (Text uses x,y with y = baseline)shel
+        $pdf->Text($x + $offsetX, $y + $offsetY, $request->nomor_surat);
     }
+}
+
+$pdf->Output($outputPath, 'F');
+return response()->download($outputPath);
+    }
+
     // public function index($id)
     // {
     //     $template = Template::findOrFail($id);
@@ -129,7 +170,6 @@ class SuratController extends Controller
             'nama_surat' => 'required|string|max:255',
             'template' => 'required|file|mimes:pdf,doc,docx|max:2048',
         ]);
-
         // Simpan file ke storage/public/templates
         $filePath = $request->file('template')->store('templates', 'public');
 
@@ -152,125 +192,144 @@ class SuratController extends Controller
 
 
     public function tambah(Request $request)
-    {
-        $request->validate([
-            'template_id' => 'required|exists:templates,id',
-            'nomor_surat' => 'required|string',
-            'nama_penerima' => 'required|string',
-            'nama_pemberi' => 'required|string',
-            'tanggal_surat' => 'required|date',
-        ]);
+{
+    $request->validate([
+        'template_id'       => 'required|exists:templates,id',
+        'nomor_surat'       => 'nullable|string',
+        'nama_penerima'     => 'nullable|string',
+        'nip_penerima'      => 'nullable|string',
+        'pangkat_penerima'  => 'nullable|string',
+        'jabatan_penerima'  => 'nullable|string',
+        'unit_penerima'     => 'nullable|string',
+        'tanggal_surat'     => 'nullable|date',
+    ]);
 
-        // Simpan data surat
-        $letter = Letter::create([
-            'user_id'       => Auth::id(),
-            'template_id'   => $request->template_id,
-            'nomor_surat'   => $request->nomor_surat,
-            'nama_penerima' => $request->nama_penerima,
-            'nama_pemberi'  => $request->nama_pemberi,
-            'tanggal_surat' => $request->tanggal_surat,
-        ]);
+    // Simpan data surat
+    $letter = Letter::create([
+        'user_id'       => Auth::id(),
+        'template_id'   => $request->template_id,
+        'nomor_surat'   => $request->nomor_surat,
+        'nama_penerima' => $request->nama_penerima,
+        'nip_penerima'           => $request->nip_penerima,
+        'jabatan_penerima'       => $request->jabatan_penerima,
+        'unitKerja_penerima'    => $request->unit_penerima,
+        'pangkat_penerima'       => $request->pangkat_penerima,
+        'tanggal_surat' => $request->tanggal_surat,
+    ]);
 
-        // Ambil path template
-        $template = Template::findOrFail($request->template_id);
-        $filePath = storage_path('app/public/' . $template->file_path);
-        $outputPath = storage_path('app/public/output.pdf');
-        // dd($filePath);
+    // Ambil path template
+    $template   = Template::findOrFail($request->template_id);
+    $filePath   = storage_path('app/public/' . $template->file_path);
+    $outputPath = storage_path('app/public/output.pdf');
 
-        $pythonPath = "py";  // hasil dari `which python3`
-        $scriptPath = base_path('scripts/find_text.py');
-        $filePath   = storage_path('app/public/' . $template->file_path);
-        $searchText = "no_surat";
+    $pythonPath = "py"; // sesuaikan dengan python3 di server
+    $scriptPath = base_path('scripts/find_text.py');
 
-        $command = $pythonPath . " "
-            . escapeshellarg($scriptPath) . " "
-            . escapeshellarg($filePath) . " "
-            . escapeshellarg($searchText)
-            . " 2>&1";
+    // Daftar placeholder yang dicari
+    $placeholders = [
+        'no_surat',
+        'nama_penerima',
+        'nip_penerima',
+        'pangkat_penerima',
+        'jabatan_penerima',
+        'unitKerja_penerima',
+        'tanggal_surat'
+    ];
 
-        // $coords = shell_exec($command);
-        // // dd($command, $coords);
+    $args = implode(' ', array_map('escapeshellarg', $placeholders));
+    $command = "$pythonPath " . escapeshellarg($scriptPath) . " " . escapeshellarg($filePath) . " $args 2>&1";
 
+    $coordsJson = shell_exec($command);
+    $coordsArray = json_decode(trim($coordsJson), true);
 
-        // if (!$coords) {
-        //     return response()->json(['error' => 'Placeholder no_surat tidak ditemukan'], 404);
-        // }
-        // // $output = shell_exec("python C:/Magang/SIMASU/scripts/find_text.py \"$pdfPath\" \"$searchText\"");
-        // $coordsArray = json_decode($coords, true);
-
-        // // dd($coords);
-        // if ($coords) {
-        //     $page = $coords['page'];
-        //     $x    = $coords['x'];
-        //     $y    = $coords['y'];
-        // }
-        $coords = shell_exec($command);
-
-        $lines = explode("\n", trim($coords));
-        $lastLine = end($lines);  // ambil baris terakhir (JSON)
-
-        // decode JSON
-        $coordsArray = json_decode($lastLine, true);
-
-        if (!$coordsArray) {
-            return response()->json([
-                'error' => 'Placeholder no_surat tidak ditemukan atau JSON gagal dibaca',
-                'raw'   => $coords
-            ], 404);
-        }
-
-        $page = $coordsArray['page'];
-        $x    = $coordsArray['x'];
-        $y    = $coordsArray['y'];
-        // $page = $page + 1;
-
-        // dd([$page, $x, $y]);
-        // Ambil koordinat dari request (misalnya "1,120,150")
-        $coords = $request->coords; // string: "halaman,x,y"
-
-        // Ubah string jadi array
-        // list($page, $x, $y) = array_map('trim', explode(',', $coords));
-        // dd($coordsArray);
-        // Buka file PDF
-        $pdf = new Fpdi();
-        $pageCount = $pdf->setSourceFile($filePath);
-
-        // loop semua halaman
-        for ($i = 1; $i <= $pageCount; $i++) {
-            $tplId = $pdf->importPage($i);
-            $size  = $pdf->getTemplateSize($tplId);
-            // dd($size);
-
-            $pdf->AddPage($size['orientation'], [$size['width'], $size['height']]);
-            $pdf->useTemplate($tplId, 0, 0, $size['width'], $size['height']);
-
-            if ($i == (int)$coordsArray['page']) {
-                $x = (float) $coordsArray['x'];
-                $yPdfMiner = (float) $coordsArray['y'];
-
-                // konversi koordinat
-                $y = $size['height'] - $yPdfMiner;
-
-                $pdf->SetFont('Times', '', 11);
-                $pdf->SetTextColor(0, 0, 0);
-                $pdf->SetFillColor(255, 255, 255);
-
-                // timpa placeholder (dibuat lebih besar supaya nutup semua teks lama)
-                $pdf->Rect($x - 7, $y - 65, 20, 9, 'F');
-
-                // tulis nomor surat baru (sedikit offset ke bawah biar pas di garis teks)
-                $pdf->SetXY($x - 8, $y - 65);
-                $pdf->Write(10, $request->nomor_surat);
-            }
-        }
-
-        $pdf->Output($outputPath, 'F');
-
-
-
-
-        return response()->download($outputPath);
+    if (!$coordsArray) {
+        return response()->json([
+            'error' => 'Placeholder tidak ditemukan',
+            'raw'   => $coordsJson
+        ], 404);
     }
+
+    // Data pengganti
+    $mapData = [
+        'no_surat'     => $request->nomor_surat,
+        'nama_penerima'=> $request->nama_penerima,
+        'nip_penerima'          => $request->nip_penerima,
+        'pangkat_penerima'      => $request->pangkat_penerima,
+        'jabatan_penerima'      => $request->jabatan_penerima,
+        'unitKerja_penerima'   => $request->unit_penerima,
+        'tanggal_surat'=> date('d-m-Y', strtotime($request->tanggal_surat)),
+    ];
+
+    // Render dengan FPDI
+    $pdf = new Fpdi('P', 'pt');
+    $pageCount = $pdf->setSourceFile($filePath);
+
+    $fontSize = 12;
+    $offsetX  = -3;
+    $offsetY  = 3;
+    $offsetRect = -23;
+
+    for ($i = 1; $i <= $pageCount; $i++) {
+        $tplId = $pdf->importPage($i);
+        $size  = $pdf->getTemplateSize($tplId);
+
+        $pdf->AddPage('P', [$size['width'], $size['height']]);
+        $pdf->useTemplate($tplId, 0, 0, $size['width'], $size['height']);
+
+        // Offset per field (bisa diatur sesuai kebutuhan)
+$fieldOffsets = [
+    'no_surat'     => ['x' => 5,  'y' => -3,  'rect' => 0],
+    'nama_penerima'=> ['x' =>  0,  'y' => -2,  'rect' => 0],
+    'nip_penerima'          => ['x' =>  0,  'y' => -2,  'rect' => 0],
+    'pangkat_penerima'      => ['x' => 0,  'y' => -2,  'rect' => 0],
+    'jabatan_penerima'      => ['x' => 0,  'y' => -2,  'rect' => -0.5],
+    'unitKerja_penerima'   => ['x' => 0,  'y' => -2,  'rect' => 0],
+    'tanggal_surat'=> ['x' => -3,  'y' => 3,  'rect' => -25],
+];
+
+foreach ($coordsArray as $coord) {
+    if ($coord['page'] == $i) {
+        $field = $coord['field'];
+        $value = $mapData[$field] ?? null;
+
+        $x = (float)$coord['x'];
+        $y = (float)$coord['y'];
+
+        $pdf->SetFont('Arial', '', $fontSize);
+        $pdf->SetTextColor(0, 0, 0);
+
+        // ambil offset sesuai field
+        $ox = $fieldOffsets[$field]['x'] ?? 0;
+        $oy = $fieldOffsets[$field]['y'] ?? 0;
+        $or = $fieldOffsets[$field]['rect'] ?? 0;
+
+        // Tutupi placeholder lama
+        $rectHeight = $fontSize * 1.5;
+        $rectTop = $y - ($fontSize * 1);
+
+        $pdf->SetFillColor(255, 255, 255);
+
+        // Hitung lebar max antara placeholder & replacement (kalau kosong pakai placeholder)
+        $placeholderWidth = $pdf->GetStringWidth($field);
+        $replacementWidth = $value ? $pdf->GetStringWidth($value) : 0;
+        $rectWidth = max($placeholderWidth, $replacementWidth) ; // kasih padding biar aman
+
+        $pdf->Rect($x + $or, $rectTop, $rectWidth, $rectHeight, 'F');
+
+        // Tulis teks baru hanya kalau ada isinya
+        if (!empty($value)) {
+            $pdf->Text($x + $ox, $y + $oy, $value);
+        }
+    }
+}
+
+    }
+
+
+    $pdf->Output($outputPath, 'F');
+    return response()->download($outputPath);
+}
+
     public function processReplacementWithFPDI($pdfPath, $placeholders, $pages)
     {
         $pdf = new Fpdi();
@@ -426,4 +485,22 @@ class SuratController extends Controller
 
         return $tempDir . 'processed_' . time() . '_' . rand(1000, 9999) . '.pdf';
     }
+
+    public function destroy($id)
+{
+    $template = Template::findOrFail($id);
+
+    // hapus file fisik kalau ada
+    if ($template->file_path && \Storage::exists('public/' . $template->file_path)) {
+        \Storage::delete('public/' . $template->file_path);
+    }
+
+    // hapus dari database
+    $template->delete();
+
+    return redirect()->back()->with('success', 'Template berhasil dihapus');
 }
+
+}
+
+

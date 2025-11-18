@@ -113,13 +113,19 @@
         <div class="content-wrapper">
             <!-- Sidebar -->
             <div class="sidebar">
-                <h2>SIMASU</h2>
+                <h2>SIMSU</h2>
                 <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">Dashboard</a>
                 <a href="{{ route('pilih-template') }}" class="{{ request()->routeIs(['membuat-surat', 'pilih-template']) ? 'active' : '' }}">Buat Surat</a>
-                <a href="{{ route('riwayat-surat') }}" class="{{ request()->routeIs('riwayat-surat') ? 'active' : '' }}">Riwayat Surat</a>
+                {{-- <a href="{{ route('riwayat-surat') }}" class="{{ request()->routeIs('riwayat-surat') ? 'active' : '' }}">Riwayat Surat</a> --}}
                 <a href="{{ route('template-surat') }}" class="{{ request()->routeIs('template-surat') ? 'active' : '' }}">Template Surat</a>
                 <a href="#">Pengguna</a>
-                <a href="#">Log out</a>
+                <br>
+                <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                    @csrf
+                    <button type="submit" style="background:none; border:none; color:#dc2626; cursor:pointer; padding:0;">
+                        Log out
+                    </button>
+                </form>
             </div>
 
             <!-- Main Content -->

@@ -11,7 +11,9 @@
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
                         <div style="font-size: 14px; font-weight: 600; color:#0b3c91;">Total Surat Keluar</div>
-                        <div style="font-size: 28px; font-weight: 700; color:#0b3c91;">10293</div>
+                        <div style="font-size: 28px; font-weight: 700; color:#0b3c91;">
+                            {{ $totalSuratKeluar }}
+                        </div>
                     </div>
                     <div style="background:#ffd4bf; border-radius: 50%; padding: 12px;">
                         <i class="bi bi-stack" style="font-size: 20px; color:#ff7a41;"></i>
@@ -25,7 +27,9 @@
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
                         <div style="font-size: 14px; font-weight: 600; color:#0b3c91;">Jumlah Template</div>
-                        <div style="font-size: 28px; font-weight: 700; color:#0b3c91;">89,000</div>
+                        <div style="font-size: 28px; font-weight: 700; color:#0b3c91;">
+                            {{ $jumlahTemplate }}
+                        </div>
                     </div>
                     <div style="background:#d2f8e6; border-radius: 50%; padding: 12px;">
                         <i class="bi bi-file-earmark-text" style="font-size: 20px; color:#35d49a;"></i>
@@ -35,76 +39,61 @@
         </div>
     </div>
 
-    {{-- Grafik --}}
+
     <div class="card p-4 shadow-sm" style="border-radius: 12px; background: #fff;">
-        <h5 class="mb-3" style="color:#0b3c91; font-weight: 600;">Statistik surat masuk dan keluar tahun 2025</h5>
-        <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
-            <canvas id="suratChart"></canvas>
-        </div>
-        <div class="mt-3 d-flex flex-wrap justify-content-center gap-3" style="font-size: 14px; color:#0b3c91;">
-            <div><span style="background: #ff7a41; display:inline-block; width:14px; height:14px; border-radius:4px; margin-right:6px;"></span>Masuk</div>
-            <div><span style="background: #c199ff; display:inline-block; width:14px; height:14px; border-radius:4px; margin-right:6px;"></span>Keluar</div>
-        </div>
+    <h5 class="mb-3" style="color:#0b3c91; font-weight: 600;">Statistik Surat Keluar Tahun 2025</h5>
+    <div class="chart-container" style="position: relative; height: 300px; width: 100%;">
+        <canvas id="suratChart"></canvas>
+    </div>
+    <div class="mt-3 d-flex flex-wrap justify-content-center gap-3" style="font-size: 14px; color:#0b3c91;">
+        <div><span style="background: #4C6EF5; display:inline-block; width:14px; height:14px; border-radius:4px; margin-right:6px;"></span>Surat Keluar</div>
     </div>
 </div>
 
-    {{-- Chart.js --}}
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        const ctx = document.getElementById('suratChart').getContext('2d');
+{{-- Chart.js --}}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('suratChart').getContext('2d');
 
-        const gradientMasuk = ctx.createLinearGradient(0, 0, 0, 200);
-        gradientMasuk.addColorStop(0, 'rgba(255, 122, 65, 0.7)');
-        gradientMasuk.addColorStop(1, 'rgba(255, 122, 65, 0.2)');
+    const gradientKeluar = ctx.createLinearGradient(0, 0, 0, 200);
+    gradientKeluar.addColorStop(0, 'rgba(76, 110, 245, 0.7)');
+    gradientKeluar.addColorStop(1, 'rgba(76, 110, 245, 0.2)');
 
-        const gradientKeluar = ctx.createLinearGradient(0, 0, 0, 200);
-        gradientKeluar.addColorStop(0, 'rgba(193, 153, 255, 0.7)');
-        gradientKeluar.addColorStop(1, 'rgba(193, 153, 255, 0.2)');
-
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: ['5k', '10k', '15k', '20k', '25k', '30k', '35k', '40k', '45k', '50k', '55k', '60k'],
-                datasets: [
-                    {
-                        label: 'Masuk',
-                        data: [20, 35, 10, 5, 55, 80, 95, 30, 45, 65, 60, 20],
-                        backgroundColor: gradientMasuk,
-                        borderColor: 'rgba(255, 122, 65, 1)',
-                        fill: true,
-                        tension: 0.4,
-                        pointRadius: 0,
-                    },
-                    {
-                        label: 'Keluar',
-                        data: [75, 40, 25, 60, 45, 20, 10, 55, 20, 10, 90, 95],
-                        backgroundColor: gradientKeluar,
-                        borderColor: 'rgba(193, 153, 255, 1)',
-                        fill: true,
-                        tension: 0.4,
-                        pointRadius: 0,
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    x: {
-                        grid: { display: false },
-                        ticks: { color: '#0b3c91' }
-                    },
-                    y: {
-                        beginAtZero: true,
-                        max: 100,
-                        ticks: { color: '#0b3c91' },
-                        grid: { color: '#eaeaea' }
-                    }
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+            datasets: [
+                {
+                    label: 'Surat Keluar',
+                    data: @json($suratKeluar),
+                    backgroundColor: gradientKeluar,
+                    borderColor: 'rgba(76, 110, 245, 1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#4C6EF5',
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: true } },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#0b3c91' }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#0b3c91' },
+                    grid: { color: '#eaeaea' }
                 }
             }
-        });
-    </script>
+        }
+    });
+</script>
 
     {{-- Bootstrap Icons --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">

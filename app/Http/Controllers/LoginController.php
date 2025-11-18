@@ -32,7 +32,18 @@ class LoginController extends Controller
 
             return redirect('/dashboard')->with('success', 'Login berhasil! Selamat Datang');
         }
+        
 
         return back()->with('error', 'Nomor Handphone atau password salah.');
+    }
+
+     public function logout(Request $request)
+    {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('success', 'Anda berhasil logout.');
     }
 }

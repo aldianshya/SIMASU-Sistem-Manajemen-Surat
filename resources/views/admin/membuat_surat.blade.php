@@ -73,31 +73,27 @@
                     </div>
                     <div class="form-group col-md-6">
                         <label>Nama Penerima</label>
-                        <input type="text" class="form-control" name="nama_penerima" placeholder="Lorem ipsum">
+                        <input type="text" class="form-control" name="nama_penerima" placeholder="nama">
                     </div>
                     <div class="form-group col-md-6">
                         <label>NIP Penerima</label>
-                        <input type="text" class="form-control" name="nip_penerima" placeholder="Lorem ipsum">
+                        <input type="text" class="form-control" name="nip_penerima" placeholder="Nip">
                     </div>
                     <div class="form-group col-md-6">
                         <label>Pangkat/Gol Penerima</label>
-                        <input type="text" class="form-control" name="pangkat_penerima" placeholder="Lorem ipsum">
+                        <input type="text" class="form-control" name="pangkat_penerima" placeholder="pangkat/gol">
                     </div>
                     <div class="form-group col-md-6">
                         <label>Jabatan Penerima</label>
-                        <input type="text" class="form-control" name="jabatan_penerima" value="CEO">
+                        <input type="text" class="form-control" name="jabatan_penerima" placeholder="jabatan">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>unit kerja Penerima</label>
+                        <input type="text" class="form-control" name="unit_penerima" placeholder="unit kerja">
                     </div>
                     <div class="form-group col-md-6">
                         <label>Tanggal Surat Ditetapkan</label>
                         <input type="date" class="form-control" name="tanggal_surat">
-                    </div>
-                    <div class="form-group col-md-6">
-                        <label>Jabatan Pemberi</label>
-                        <input type="text" class="form-control" name="jabatan_pemberi" value="CEO">
-                    </div>
-                    <div class="form-group col-md-6">
-                        <label>Nama Pemberi</label>
-                        <input type="text" class="form-control" name="nama_pemberi" placeholder="Lorem ipsum">
                     </div>
                 </div>
 

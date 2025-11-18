@@ -190,7 +190,7 @@
     <!-- LEFT: Login Form -->
     <div class="left">
         <div class="form-box">
-            <h1>Selamat Datang Admin SIMASU!</h1>
+            <h1>Selamat Datang Admin SIMSU!</h1>
             <p>Masukkan Kredensial Anda untuk mengakses akun Anda</p>
 
             <form method="POST" action="{{ route('login') }}">
@@ -218,7 +218,7 @@
     <div class="right">
         <div class="right-content">
             <img src="{{ asset('logo-disdik.png') }}" alt="Logo">
-            <h2>SIMASU</h2>
+            <h2>SIMSU</h2>
             <p>Sistem manajemen Surat terpadu yang memudahkan pengelolaan surat masuk dan keluar secara digital dan efisien</p>
         </div>
     </div>
